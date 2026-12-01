@@ -10,6 +10,12 @@ const targets = [...LIVE_SKILLS.map((s) => s.id), ...Object.keys(LO_DRILLS).map(
 for (const name of targets) for (let s = 1; s <= 4; s++) {
   const t = resolveTarget(name)!;
   const p = generateFor(t, s * 7919);
+  // every multiple-choice question must list its options on the front, or it cannot be answered without the back
+  {
+    const text = (frontOf(p, "Drill") as any[]).map((x) => (typeof x === "string" ? x : x.text ?? "")).join("");
+    const qs = p.parts?.length ? p.parts.map((x) => x.answer) : [p.answer];
+    for (const a of qs) if (a.kind === "choice" && a.options.some((o) => !text.includes(o.replace(/\$/g, "")))) { bad++; if (bad < 6) console.log("choice options missing from the front of", name); }
+  }
   for (const rt of [frontOf(p, "Drill"), backOf(p)]) {
     n++;
     for (const el of rt as any[]) {

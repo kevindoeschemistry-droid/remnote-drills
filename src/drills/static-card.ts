@@ -14,6 +14,9 @@ import type { Problem } from "./types";
 
 export const SEED_SLOT = "seed";
 const REPS_KEY = "drills.staticReps"; // remId -> review count when its problem was written
+// Bump when the written form of a card changes, so every card is rewritten once (2: options on the front).
+const FORMAT = "2";
+const FORMAT_KEY = "drills.staticFormat";
 
 export const newSeed = () => (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
 
@@ -36,7 +39,7 @@ const tex = (t: string): any => ({ i: "x", text: t });
 const LETTERS = "ABCDEFGH";
 
 function answerRich(a: Problem["answer"], answerTex: string): any[] {
-  if (a.kind === "choice") return [`${a.correct}`];
+  if (a.kind === "choice") return [`(${LETTERS[Math.max(0, a.options.indexOf(a.correct))]}) ${a.correct}`];
   // a drawing to compare with: the picture is the answer
   if (a.kind === "self") return a.figure ? [{ i: "i", url: `data:image/svg+xml;base64,${toBase64(a.figure)}`, percent: 50 }] : ["Compare with the description: "];
   return [tex(answerTex)];
@@ -46,7 +49,14 @@ function answerRich(a: Problem["answer"], answerTex: string): any[] {
 export function frontOf(p: Problem, header: string): RichTextInterface {
   const out: any[] = [`${header} · `, ...richFromMd(p.prompt.replace(/\s*\n+\s*/g, " "))];
   if (p.figure) out.push({ i: "i", url: `data:image/svg+xml;base64,${toBase64(p.figure)}`, percent: 50 });
-  if (p.parts?.length) p.parts.forEach((pt, i) => out.push(`  (${i + 1}) `, ...richFromMd(pt.ask)));
+  if (p.parts?.length)
+    p.parts.forEach((pt, i) => {
+      // one question needs no number, and a bare "Answer" label says nothing
+      const single = p.parts!.length === 1;
+      if (!single || !/^(answer|pick|choose|which)\??$/i.test(pt.ask.trim())) out.push(single ? "  " : `  (${i + 1}) `, ...richFromMd(pt.ask));
+      // a choice is only answerable if its options are on the front
+      if (pt.answer.kind === "choice") pt.answer.options.forEach((o, j) => out.push(`  (${LETTERS[j]}) `, ...richFromMd(o)));
+    });
   else if (p.answer.kind === "choice") p.answer.options.forEach((o, i) => out.push(`  (${LETTERS[i]}) `, ...richFromMd(o)));
   else if (p.answer.kind === "tuple") out.push("  Give ", ...p.answer.fields.flatMap((f, i) => [...(i ? [", "] : []), tex(f.tex || f.label)]), ".");
   return out;
@@ -57,7 +67,7 @@ export function backOf(p: Problem): RichTextInterface {
   const out: any[] = [];
   if (p.parts?.length)
     p.parts.forEach((pt, i) => {
-      out.push(`${i ? "  " : ""}(${i + 1}) `, ...answerRich(pt.answer, pt.answerTex));
+      out.push(p.parts!.length === 1 ? "" : `${i ? "  " : ""}(${i + 1}) `, ...answerRich(pt.answer, pt.answerTex));
       if (pt.explain) out.push(" — ", ...richFromMd(pt.explain));
     });
   else {
@@ -106,13 +116,14 @@ export async function refreshStaticCards(plugin: RNPlugin): Promise<number> {
   const pu = await plugin.powerup.getPowerupByCode(DRILL_POWERUP);
   const rems = (await pu?.taggedRem()) ?? [];
   const reps = (await plugin.storage.getSynced<Record<string, number>>(REPS_KEY)) ?? {};
+  const reformat = (await plugin.storage.getSynced<string>(FORMAT_KEY)) !== FORMAT;
   let changed = 0;
   for (const rem of rems) {
     const target = (await rem.getPowerupProperty(DRILL_POWERUP, DRILL_SLOT))?.trim();
     if (!target || !resolveTarget(target)) continue;
     const seed = (await rem.getPowerupProperty(DRILL_POWERUP, SEED_SLOT))?.trim();
     const n = await reviewCount(rem);
-    if (seed && reps[rem._id] !== undefined && n <= reps[rem._id]) continue;
+    if (!reformat && seed && reps[rem._id] !== undefined && n <= reps[rem._id]) continue;
     try {
       if (await writeProblem(plugin, rem, target, reps)) changed++;
     } catch (e) {
@@ -121,6 +132,7 @@ export async function refreshStaticCards(plugin: RNPlugin): Promise<number> {
     if (changed % 25 === 0) await plugin.storage.setSynced(REPS_KEY, reps);
   }
   await plugin.storage.setSynced(REPS_KEY, reps);
+  await plugin.storage.setSynced(FORMAT_KEY, FORMAT);
   return changed;
 }
 

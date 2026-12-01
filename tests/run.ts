@@ -13,6 +13,7 @@ import { LIVE_SKILLS, ALL_SKILLS, resolveSkill, placesFor, placeText, primaryPla
 import { generate, generateTemplate, TEMPLATES, TEMPLATE_MAPS } from "../src/drills/registry";
 import { check } from "../src/drills/check";
 import { MOVES, moveDue, pickMove } from "../src/drills/moves";
+import { spoken, matchChoice } from "../src/drills/spoken";
 import type { Answer, Problem } from "../src/drills/types";
 import { LAPLACE_FOURIER_CASES } from "./cases/laplace-fourier";
 import { SCHOOL_MATH_CASES } from "./cases/school-math";
@@ -132,6 +133,18 @@ expectPlace("stat.partition-function", "Shell Ch 16");
 if (primaryPlace("stat.partition-function", "shell-2015")?.source.id !== "shell-2015") fail("preferred source not honoured");
 if (SOURCES.length !== 67) fail(`expected 67 sources, got ${SOURCES.length}`);
 // movement breaks: off at 0, due on every nth settled problem, and a set does not repeat until its list is used up
+// answers given by voice: dictated words become what the checker reads, and typed answers are untouched
+for (const [said, want] of [["three fourths", "3/4"], ["Negative five.", "-5"], ["two point five", "2.5"], ["one hundred and twenty three", "123"], ["twenty-four", "24"],
+  ["two and a half", "(2+1/2)"], ["two and three fourths", "(2+3/4)"], ["7", "7"], ["x^2+1", "x^2+1"], ["the answer is twelve", "12"], ["seven over thirty six", "7/36"],
+  ["thirty six thousand", "36000"], ["a half", "1/2"], ["to", "2"], ["point five", "0.5"], ["x equals nine", "9"], ["sin(x)", "sin(x)"], ["C1e^(3t)", "C1e^(3t)"]] as [string, string][])
+  if (spoken(said) !== want) fail(`spoken("${said}") gave "${spoken(said)}", expected "${want}"`);
+{
+  const O = ["Yes: the answers vary", "No: one fixed answer", "next to", "56"];
+  for (const [said, want] of [["B.", O[1]], ["bee", O[1]], ["option c", O[2]], ["Next to.", O[2]], ["yes", O[0]], ["fifty six", O[3]], ["banana", undefined]] as [string, string | undefined][])
+    if (matchChoice(said, O) !== want) fail(`matchChoice("${said}") gave ${matchChoice(said, O)}`);
+  const num = (ref: string): Problem => ({ prompt: "", answer: { kind: "expression", ref, vars: [], tol: 0.01, rel: true } as Answer, answerTex: "", steps: [] } as any);
+  if (check(num("0.75"), "three fourths").status !== "correct" || check(num("-5"), "negative five").status !== "correct" || check(num("13"), "twelve").status === "correct") fail("a spoken number is not checked as its value");
+}
 if (moveDue(12, 0) || moveDue(0, 12) || moveDue(11, 12) || !moveDue(12, 12) || !moveDue(36, 12)) fail("movement break timing is wrong");
 for (const set of ["bodyweight", "martial", "holds"] as const) {
   const seen = new Set(MOVES[set].map((_, k) => pickMove(set, k)));
