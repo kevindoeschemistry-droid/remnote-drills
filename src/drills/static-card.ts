@@ -6,6 +6,7 @@
 //
 // After you review a card it gets a new problem: right away on desktop (queue event), or at the
 // next desktop start for reviews done on the phone (the card's review count went up).
+import { BuiltInPowerupCodes } from "@remnote/plugin-sdk";
 import type { RNPlugin, RichTextInterface } from "@remnote/plugin-sdk";
 import { DRILL_POWERUP, DRILL_SLOT } from "./deck";
 import { generateFor } from "./registry";
@@ -14,6 +15,10 @@ import type { Problem } from "./types";
 
 export const SEED_SLOT = "seed";
 const REPS_KEY = "drills.staticReps"; // remId -> review count when its problem was written
+// Bump when the written form of a card changes, so every card is rewritten once (2: options on the front;
+// 3: the back is the bare answer and the explanation is an Extra Card Detail child).
+const FORMAT = "3";
+const FORMAT_KEY = "drills.staticFormat";
 
 export const newSeed = () => (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
 
@@ -35,36 +40,67 @@ export function richFromMd(text: string): RichTextInterface {
 const tex = (t: string): any => ({ i: "x", text: t });
 const LETTERS = "ABCDEFGH";
 
+/** An answer as plain words where it has them ("7/36", "36000", "Negative"), so it can be said aloud or typed and
+ *  compared with the back of the card; anything that needs notation stays LaTeX. */
+export function plainAnswer(a: Problem["answer"], answerTex: string): string | undefined {
+  if (a.kind === "choice") return a.correct.replace(/\$/g, "").trim();
+  if (a.kind === "self") return undefined;
+  let s = answerTex.trim();
+  // one "label = value" loses its label; several (a tuple) keep theirs, or the fields could not be told apart
+  if ((s.match(/=/g) ?? []).length === 1) s = s.slice(s.indexOf("=") + 1).trim();
+  s = s.replace(/\\q?quad/g, " ");
+  s = s.replace(/\\[,;!]|\\ /g, "").replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, " $1").replace(/\^\\circ/g, "°").trim();
+  const frac = s.match(/^(-?)\\[dt]?frac\{(\d+)\}\{(\d+)\}(.*)$/);
+  if (frac) s = `${frac[1]}${frac[2]}/${frac[3]}${frac[4]}`;
+  const sci = s.match(/^(-?[\d.]+) ?\\times ?10\^\{(-?\d+)\}(.*)$/);
+  if (sci) s = `${sci[1]} × 10^${sci[2]}${sci[3]}`;
+  return /[\\{}_]/.test(s) || !/\d/.test(s) ? undefined : s.replace(/\s+/g, " ");
+}
+
 function answerRich(a: Problem["answer"], answerTex: string): any[] {
-  if (a.kind === "choice") return [`${a.correct}`];
   // a drawing to compare with: the picture is the answer
   if (a.kind === "self") return a.figure ? [{ i: "i", url: `data:image/svg+xml;base64,${toBase64(a.figure)}`, percent: 50 }] : ["Compare with the description: "];
-  return [tex(answerTex)];
+  const said = plainAnswer(a, answerTex);
+  return said !== undefined ? [said] : [tex(answerTex)];
 }
 
 /** card front: the problem as you'd see it on paper */
 export function frontOf(p: Problem, header: string): RichTextInterface {
   const out: any[] = [`${header} · `, ...richFromMd(p.prompt.replace(/\s*\n+\s*/g, " "))];
   if (p.figure) out.push({ i: "i", url: `data:image/svg+xml;base64,${toBase64(p.figure)}`, percent: 50 });
-  if (p.parts?.length) p.parts.forEach((pt, i) => out.push(`  (${i + 1}) `, ...richFromMd(pt.ask)));
+  if (p.parts?.length)
+    p.parts.forEach((pt, i) => {
+      // one question needs no number, and a bare "Answer" label says nothing
+      const single = p.parts!.length === 1;
+      if (!single || !/^(answer|pick|choose|which)\??$/i.test(pt.ask.trim())) out.push(single ? "  " : `  (${i + 1}) `, ...richFromMd(pt.ask));
+      // a choice is only answerable if its options are on the front
+      if (pt.answer.kind === "choice") pt.answer.options.forEach((o, j) => out.push(`  (${LETTERS[j]}) `, ...richFromMd(o)));
+    });
   else if (p.answer.kind === "choice") p.answer.options.forEach((o, i) => out.push(`  (${LETTERS[i]}) `, ...richFromMd(o)));
   else if (p.answer.kind === "tuple") out.push("  Give ", ...p.answer.fields.flatMap((f, i) => [...(i ? [", "] : []), tex(f.tex || f.label)]), ".");
   return out;
 }
 
-/** card back: the answer, then the worked solution */
+/** card back: the answer and nothing else, so RemNote's own answer box (typed or spoken) has one thing to match */
 export function backOf(p: Problem): RichTextInterface {
+  if (p.parts?.length) return p.parts.flatMap((pt, i) => [p.parts!.length === 1 ? "" : `${i ? "  " : ""}(${i + 1}) `, ...answerRich(pt.answer, pt.answerTex)]).filter((x) => x !== "");
+  return answerRich(p.answer, p.answerTex);
+}
+
+/** shown under the back as extra detail: which letter it was, and why */
+export function detailOf(p: Problem): RichTextInterface {
   const out: any[] = [];
+  const letter = (a: Problem["answer"]) => (a.kind === "choice" ? `(${LETTERS[Math.max(0, a.options.indexOf(a.correct))]}) ` : "");
   if (p.parts?.length)
     p.parts.forEach((pt, i) => {
-      out.push(`${i ? "  " : ""}(${i + 1}) `, ...answerRich(pt.answer, pt.answerTex));
-      if (pt.explain) out.push(" — ", ...richFromMd(pt.explain));
+      const bits = [letter(pt.answer), ...(pt.explain ? richFromMd(pt.explain) : [])].filter((x) => x !== "");
+      if (bits.length) out.push(p.parts!.length === 1 ? "" : `${out.length ? "  " : ""}(${i + 1}) `, ...bits);
     });
   else {
-    out.push(...answerRich(p.answer, p.answerTex));
-    if (p.steps.length) out.push("  ·  Solution: ", ...p.steps.flatMap((s, i) => [...(i ? [" → "] : []), ...richFromMd(s)]));
+    if (letter(p.answer)) out.push(letter(p.answer));
+    if (p.steps.length) out.push(...p.steps.flatMap((s, i) => [...(i ? [" → "] : []), ...richFromMd(s)]));
   }
-  return out;
+  return out.filter((x) => x !== "");
 }
 
 function toBase64(s: string): string {
@@ -85,6 +121,25 @@ async function reviewCount(rem: any): Promise<number> {
   }
 }
 
+/** The explanation lives in one child marked Extra Card Detail: RemNote shows it after the flip, and it is not part
+ *  of the answer that a typed or spoken response is compared with. */
+async function writeDetail(plugin: RNPlugin, rem: any, detail: RichTextInterface) {
+  try {
+    let d: any;
+    for (const c of await rem.getChildrenRem()) if (await c.hasPowerup(BuiltInPowerupCodes.ExtraCardDetail)) { d = c; break; }
+    if (!detail.length) { if (d) await d.remove(); return; }
+    if (!d) {
+      d = await plugin.rem.createRem();
+      if (!d) return;
+      await d.setParent(rem);
+      await d.addPowerup(BuiltInPowerupCodes.ExtraCardDetail);
+    }
+    await d.setText(detail);
+  } catch (e) {
+    console.error("[Drills] could not write the card's detail line", e);
+  }
+}
+
 /** Put a new problem on the card. */
 export async function writeProblem(plugin: RNPlugin, rem: any, targetName: string, reps?: Record<string, number>) {
   const target = resolveTarget(targetName);
@@ -93,6 +148,7 @@ export async function writeProblem(plugin: RNPlugin, rem: any, targetName: strin
   const p = generateFor(target, seed);
   await rem.setText(frontOf(p, headerFor(target)));
   await rem.setBackText(backOf(p));
+  await writeDetail(plugin, rem, detailOf(p));
   await rem.setPowerupProperty(DRILL_POWERUP, SEED_SLOT, [String(seed)]);
   if (reps) reps[rem._id] = await reviewCount(rem);
   return true;
@@ -106,13 +162,14 @@ export async function refreshStaticCards(plugin: RNPlugin): Promise<number> {
   const pu = await plugin.powerup.getPowerupByCode(DRILL_POWERUP);
   const rems = (await pu?.taggedRem()) ?? [];
   const reps = (await plugin.storage.getSynced<Record<string, number>>(REPS_KEY)) ?? {};
+  const reformat = (await plugin.storage.getSynced<string>(FORMAT_KEY)) !== FORMAT;
   let changed = 0;
   for (const rem of rems) {
     const target = (await rem.getPowerupProperty(DRILL_POWERUP, DRILL_SLOT))?.trim();
     if (!target || !resolveTarget(target)) continue;
     const seed = (await rem.getPowerupProperty(DRILL_POWERUP, SEED_SLOT))?.trim();
     const n = await reviewCount(rem);
-    if (seed && reps[rem._id] !== undefined && n <= reps[rem._id]) continue;
+    if (!reformat && seed && reps[rem._id] !== undefined && n <= reps[rem._id]) continue;
     try {
       if (await writeProblem(plugin, rem, target, reps)) changed++;
     } catch (e) {
@@ -121,6 +178,7 @@ export async function refreshStaticCards(plugin: RNPlugin): Promise<number> {
     if (changed % 25 === 0) await plugin.storage.setSynced(REPS_KEY, reps);
   }
   await plugin.storage.setSynced(REPS_KEY, reps);
+  await plugin.storage.setSynced(FORMAT_KEY, FORMAT);
   return changed;
 }
 

@@ -22,6 +22,16 @@ import { graphData } from "./content";
 const graph = graphData();
 import { math } from "./check";
 import { fmt, u } from "./gen-heat";
+
+/** p/q in lowest terms for a value that is a simple fraction, else undefined */
+function fracTex(v: number): string | undefined {
+  if (Math.abs(v - Math.round(v)) < 1e-9) return undefined;
+  for (let q = 2; q <= 1000; q++) {
+    const n = Math.round(v * q);
+    if (Math.abs(v - n / q) < 1e-9) return `${n < 0 ? "-" : ""}\\frac{${Math.abs(n)}}{${q}}`;
+  }
+  return undefined;
+}
 import { require_ } from "./reject";
 import { shuffle } from "./school";
 import type { Rng } from "./rng";
@@ -124,7 +134,10 @@ export function buildData(t: DataTemplate, r: Rng): Draft {
       values[p.label] = idx; // the template's index, which the verifier checks
       // options drawn from case fields ({{o1}}…) are an unordered list: shuffle them so the right answer
       // is not always where the author wrote it. Literal lists (Low / Normal / High, Stage I–III) keep their order.
-      const shown = p.choice.every((o) => /^\{\{\s*o\d+\s*\}\}$/.test(o)) ? shuffle(options, () => r.next()) : options;
+      // The same goes for a list whose right answer is a fixed position (correct: 0): unshuffled, the answer would
+      // always be the same letter, and the card could be answered without reading it.
+      const unordered = p.choice.every((o) => /^\{\{\s*o\d+\s*\}\}$/.test(o)) || /^\s*\d+\s*$/.test(String(p.correct ?? 0));
+      const shown = unordered ? shuffle(options, () => r.next()) : options;
       return { ask, answer: { kind: "choice", options: shown, correct } as Answer, answerTex: `\\text{${correct.replace(/[{}$\\]/g, "").replace(/[_%&#]/g, (m) => "\\" + m).replace(/\^/g, "\\textasciicircum{}").replace(/~/g, "\\textasciitilde{}")}}`, explain };
     }
     if (p.ode && p.sol) {
@@ -146,7 +159,10 @@ export function buildData(t: DataTemplate, r: Rng): Draft {
     const tol = p.tol === undefined ? 0.01 : num(p.tol, scope, `${t.template} › ${p.label} tol`);
     const final = p.final ?? t.template.startsWith("mm-");
     const answer: Answer = { kind: "expression", ref: `${v}`, vars: [], tol, rel: true, label: p.label, unit: p.unit, ...(final ? { final } : {}) };
-    return { ask, answer, answerTex: `${tex} = ${fmt(v, tol < 0.01 ? 6 : 3)}${p.unit ? u(p.unit) : ""}`, explain };
+    // a card that asks for a fraction shows one, and a label that names nothing ("x = ", "answer = ") is left off
+    const asFrac = /fraction|mixed number/i.test(`${ask} ${t.prompt}`) ? fracTex(v) : undefined;
+    const named = !/^(x|r|v|y|w|answer|ans_)$/.test(tex) || new RegExp(`\\$[^$]*\\b${tex}\\b[^$]*\\$`).test(`${ask} ${t.prompt}`);
+    return { ask, answer, answerTex: `${named ? `${tex} = ` : ""}${asFrac ?? fmt(v, tol < 0.01 ? 6 : 3)}${p.unit ? u(p.unit) : ""}`, explain };
   });
   const last = parts[parts.length - 1];
   return {

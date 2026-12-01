@@ -380,15 +380,18 @@
   skill: k8.measurement
   pace: recall
   cases:
-    - { q: 'The pencil is longer than the crayon. The crayon is longer than the eraser.', ans: 0 }
-    - { q: 'The rope is shorter than the hose. The hose is shorter than the fence.', ans: 1 }
-    - { q: 'Ann is taller than Ben. Cara is taller than Ann.', ans: 2 }
-  prompt: '{{q}} Which is longest (or tallest)?'
+    - { q: 'The pencil is longer than the crayon. The crayon is longer than the eraser. Which is longest?', o1: 'The pencil', o2: 'The crayon', o3: 'The eraser' }
+    - { q: 'The rope is shorter than the hose. The hose is shorter than the fence. Which is longest?', o1: 'The fence', o2: 'The hose', o3: 'The rope' }
+    - { q: 'Ann is taller than Ben. Cara is taller than Ann. Who is tallest?', o1: 'Cara', o2: 'Ann', o3: 'Ben' }
+    - { q: 'The spoon is shorter than the fork. The knife is longer than the fork. Which is shortest?', o1: 'The spoon', o2: 'The fork', o3: 'The knife' }
+    - { q: 'The red block is taller than the blue block. The green block is shorter than the blue block. Which is tallest?', o1: 'The red block', o2: 'The blue block', o3: 'The green block' }
+    - { q: 'Dan is shorter than Eva. Eva is shorter than Finn. Who is shortest?', o1: 'Dan', o2: 'Eva', o3: 'Finn' }
+  prompt: '{{q}}'
   parts:
-    - ask: 'Longest'
+    - ask: 'Answer'
       label: a
-      choice: ["The first one named (pencil)", "The last one named (fence)", "The one taller than Ann (Cara)"]
-      correct: ans
+      choice: ["{{o1}}", "{{o2}}", "{{o3}}"]
+      correct: 0
       explain: 'Compare two things through a third: if A is longer than B and B is longer than C, then A is longer than C'
   verify: { authored: true }
 
@@ -580,14 +583,14 @@
     - { q: 'inches or feet', ans: 0 }
     - { q: 'centimeters or meters', ans: 0 }
   given: { w: { pick: [0, 1] } }
-  prompt: 'You measure the same table in {{q}}. Which unit gives the larger number?'
+  prompt: 'You measure the same table in {{q}}. Which unit gives the {{w == 0 ? "larger" : "smaller"}} number?'
   parts:
     - ask: 'Unit'
       label: a
       choice: ["The smaller unit (inches, centimeters)", "The larger unit (feet, meters)"]
-      correct: ans
-      explain: 'A smaller unit fits more times into the same length, so the number of units is bigger'
-  verify: { authored: true }
+      correct: w
+      explain: 'A smaller unit fits more times into the same length, so the number of units is bigger; a larger unit fits fewer times'
+  verify: { choices: { a: "w" } }
 
 - template: k2-estimate-length
   skill: k8.measurement

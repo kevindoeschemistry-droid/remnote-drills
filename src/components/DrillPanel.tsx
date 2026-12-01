@@ -13,6 +13,7 @@ import { ago } from "../drills/warm";
 import { play } from "../drills/sound";
 import { recordTime } from "../drills/times";
 import { tickMove } from "../drills/moves";
+import { matchChoice } from "../drills/spoken";
 
 /** Problems with checked steps walk through them until the skill has this many in a row;
  *  after that only the final answer is asked, and a miss drops back into the steps. */
@@ -487,7 +488,7 @@ export function DrillPanel({
         </div>
       ) : a.kind === "choice" ? (
         <div className="odd-choices">
-          {a.options.map((opt) => {
+          {a.options.map((opt, oi) => {
             const cls =
               "odd-choice" +
               (done && opt === a.correct ? " right" : "") +
@@ -502,10 +503,28 @@ export function DrillPanel({
                   submit(opt);
                 }}
               >
-                {opt}
+                <span className="odd-choice-letter">{"ABCDEFGH"[oi]}</span> {opt}
               </button>
             );
           })}
+          {!done && (
+            <input
+              ref={firstRef}
+              className="odd-input odd-choice-say"
+              value={inputs[0] ?? ""}
+              placeholder="or say it: the letter or the answer, then Enter"
+              spellCheck={false}
+              autoComplete="off"
+              onChange={(e) => setInput(0, e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter") return;
+                const opt = matchChoice(inputs[0] ?? "", a.options);
+                if (!opt) return setInput(0, "");
+                setChosen(opt);
+                submit(opt);
+              }}
+            />
+          )}
         </div>
       ) : a.kind === "tuple" ? (
         <div className="odd-fields">

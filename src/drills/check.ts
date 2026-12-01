@@ -15,6 +15,7 @@
 // implicit answers and arbitrary constants.
 
 import { create, all, MathNode } from "mathjs";
+import { spoken } from "./spoken";
 import type { Answer, CheckResult, Problem } from "./types";
 import { checkOther } from "./check-kinds";
 
@@ -43,7 +44,7 @@ function unitStep(s: string): string {
 }
 
 export function normalize(raw: string): string {
-  let s = unitStep(raw.trim());
+  let s = unitStep(spoken(raw).trim());
   s = s
     .replace(/[−–—]/g, "-")
     .replace(/[·×⋅]/g, "*")
