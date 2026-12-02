@@ -2,7 +2,7 @@
 
 Generated from `drills/frameworks/engineering-math.yaml` by `scripts/framework.mjs`. ● drilled · ◐ partly · ○ no drills yet.
 
-**195 learning objectives** in 15 units (164 core): 195 drilled, 0 partly, 0 with no drills. Core: 164 / 164 drilled.
+**218 learning objectives** in 15 units (164 core): 218 drilled, 0 partly, 0 with no drills. Core: 164 / 164 drilled.
 
 ## Big ideas
 
@@ -35,7 +35,7 @@ Generated from `drills/frameworks/engineering-math.yaml` by `scripts/framework.m
 | 8 · Linear algebra for ODEs | core | as needed | 11 | 11 | 0 | 0 |
 | 9 · Fourier series and Sturm–Liouville boundary-value problems | core | 10–15% | 16 | 16 | 0 | 0 |
 | 10 · Partial differential equations | core | — | 24 | 24 | 0 | 0 |
-| 11 · Fourier integrals and transforms | extension | — | 9 | 9 | 0 | 0 |
+| 11 · Fourier integrals and transforms | extension | — | 32 | 32 | 0 | 0 |
 | 12 · Vector calculus for transport | extension | — | 5 | 5 | 0 | 0 |
 | 13 · More on ODEs: circuits, bifurcations, operators, existence | core | — | 5 | 5 | 0 | 0 |
 | 14 · Complex analysis | core | — | 14 | 14 | 0 | 0 |
@@ -957,6 +957,10 @@ Book: kreyszig-10e §11.7, §11.8, §11.9
   - EK: N steps of ±a: P(m) = C(N, (N + m)/2)/2^N; ⟨x⟩ = Na(2p − 1), Var x = 4Np(1 − p)a², so ⟨x²⟩ = Na² when unbiased.
   - Needs: EM-11.1.F
   - P1 · drills: rw-endpoint, rw-biased-msd
+- ● **EM-11.2.D** () Derive the binomial distribution and the mean and variance of a 1-D random walk from independent steps.
+  - EK: x = a Σ sᵢ with sᵢ = ±1: ⟨x⟩ = Na(p − q), Var x = 4Npqa² because independent steps add their variances; P(m, N) = C(N, n₊) p^n₊ q^n₋ with n₊ = (N + m)/2.
+  - Needs: EM-11.2.A
+  - P1 · drills: rw-moment-steps
 - ● **EM-11.2.B** () Take the diffusion limit of a random walk: D from step length and time, and the time to diffuse a distance.
   - EK: D = a²/(2Δt) in 1-D; ⟨x²⟩ = 2Dt, and ⟨r²⟩ = 2dDt in d dimensions; t ~ L²/(2D).
   - Needs: EM-11.2.A
@@ -965,6 +969,99 @@ Book: kreyszig-10e §11.7, §11.8, §11.9
   - EK: P(x, t) = e^(−x²/4Dt)/√(4πDt); fraction beyond |x| > ℓ is erfc(ℓ/√(4Dt)); independent stages convolve, so variances add.
   - Needs: EM-11.2.B
   - P1 · drills: rw-tail, rw-stages
+- ● **EM-11.2.E** () Write the walk's one-step recursion and derive the drift-diffusion equation from it by Taylor expansion, then solve it for a point start.
+  - EK: P(x, t + τ) = pP(x − a, t) + qP(x + a, t); expand to first order in τ and second in a: ∂P/∂t = −v ∂P/∂x + D ∂²P/∂x² with v = (p − q)a/τ, D = a²/2τ; a point start gives a Gaussian of variance 2Dt.
+  - Needs: EM-11.2.D, EM-11.2.B
+  - P1 · drills: rw-recursion-step, rw-continuum-steps, rw-limit-velocity, rw-limit-diffusivity
+- ● **EM-11.2.F** () Derive the mean, variance and mean square displacement of an N-step biased walk on paper.
+  - EK: ⟨x⟩ = Na(p − q), Var x = 4Npqa², ⟨x²⟩ = Na² when unbiased.
+  - Needs: EM-11.2.D
+  - P1 · drills: rw-derive-moments
+- ● **EM-11.2.G** () Derive the binomial distribution P(m, N) of a 1-D walk on paper.
+  - EK: P(m, N) = C(N, n₊) p^n₊ q^n₋ with n₊ = (N + m)/2.
+  - Needs: EM-11.2.D
+  - P1 · drills: rw-derive-binomial
+- ● **EM-11.2.H** () Derive the drift-diffusion equation from the walk's recursion on paper.
+  - EK: ∂P/∂t = −v ∂P/∂x + D ∂²P/∂x², v = (p − q)a/τ, D = a²/2τ.
+  - Needs: EM-11.2.E
+  - P1 · drills: rw-derive-diffusion-limit
+- ● **EM-11.2.I** () Derive the Gaussian solution of the diffusion equation for a point start by Fourier transform, on paper.
+  - EK: P = e^(−x²/4Dt)/√(4πDt), variance 2Dt.
+  - Needs: EM-11.2.E
+  - P1 · drills: rw-derive-gaussian
+
+### 11.3 Master equation and Fokker-Planck
+
+
+
+- ● **EM-11.3.A** () Derive the master equation as gain minus loss, and solve a two-state system for its steady state and relaxation rate.
+  - EK: dPₙ/dt = Σₘ (Wₙₘ Pₘ − Wₘₙ Pₙ), from Chapman-Kolmogorov over a short time; columns of the rate matrix sum to zero; two states: P₁ = k₂₁/(k₁₂ + k₂₁), relaxation rate k₁₂ + k₂₁.
+  - Needs: EM-11.2.E
+  - P1 · drills: me-gain-loss, me-two-state-steady, me-two-state-rate, me-two-state-time
+- ● **EM-11.3.B** () Write a one-step (birth-death) master equation, derive the equation for the mean and the steady state by detailed balance.
+  - EK: dPₙ/dt = gₙ₋₁Pₙ₋₁ + rₙ₊₁Pₙ₊₁ − (gₙ + rₙ)Pₙ; zero net flow between n and n + 1 gives Pₙ₊₁/Pₙ = gₙ/rₙ₊₁; constant birth k and death γn give a Poisson distribution with mean k/γ.
+  - Needs: EM-11.3.A
+  - P1 · drills: me-one-step-steps, me-birth-death-mean, me-poisson-prob
+- ● **EM-11.3.C** () Take the continuous limit of a master equation (Kramers-Moyal expansion) to get the Fokker-Planck equation, with drift and diffusion from the jump moments.
+  - EK: Expand W(x − r; r)P(x − r) in the jump r and stop at second order: ∂P/∂t = −∂(a₁P)/∂x + ½ ∂²(a₂P)/∂x², a₁ = ∫ r W dr, a₂ = ∫ r² W dr; for hops of ±a at rates W₊, W₋: a₁ = a(W₊ − W₋), a₂ = a²(W₊ + W₋).
+  - Needs: EM-11.3.B
+  - P1 · drills: fp-km-steps, fp-drift-coefficient, fp-diffusion-coefficient
+- ● **EM-11.3.D** () Write the Fokker-Planck equation as a continuity equation, and derive its stationary solution, the moment equations and the Ornstein-Uhlenbeck results.
+  - EK: ∂P/∂t = −∂J/∂x, J = AP − ∂(DP)/∂x; zero flux gives P ∝ exp(∫A/D dx); for A = −κx, constant D: ⟨x⟩ = x₀e^(−κt), stationary variance D/κ.
+  - Needs: EM-11.3.C
+  - P1 · drills: fp-flux-steps, fp-stationary-variance, fp-ou-mean, fp-scale-height
+- ● **EM-11.3.E** () Derive the diffusion equation for a walk with a continuous distribution of jump lengths (Einstein's argument), and for jumps at random times.
+  - EK: P(x, t + τ) = ∫P(x − Δ, t)φ(Δ)dΔ with φ even: D = ⟨Δ²⟩/2τ; jumps of ±a at total rate ν give ⟨x²⟩ = νa²t, so D = νa²/2; a Langevin step dx = v dt + √(2D) dW gives the same equation.
+  - Needs: EM-11.2.E
+  - P1 · drills: crw-steps, crw-diffusivity, crw-random-times
+- ● **EM-11.3.F** () Derive the advection-diffusion (drift-diffusion) equation from conservation and a flux law, and use its moving Gaussian solution and the Péclet number.
+  - EK: ∂c/∂t + ∂J/∂x = 0 with J = vc − D ∂c/∂x; a point release is a Gaussian centred at vt with variance 2Dt; Pe = vL/D compares transport by drift with transport by diffusion; drift wins beyond L ~ 2D/v.
+  - Needs: EM-11.3.D
+  - P1 · drills: adv-steps, adv-peclet, adv-crossover-length, adv-fraction-past
+- ● **EM-11.3.G** () Connect diffusion to fluctuation: relative fluctuations of a count, the Einstein relation between D and friction, and noise strength in the Langevin picture.
+  - EK: A Poisson count has variance = mean, so σ/⟨n⟩ = 1/√⟨n⟩; zero flux against the Boltzmann distribution forces D = k_BT/γ; the same collisions cause both friction and spreading.
+  - Needs: EM-11.3.D
+  - P1 · drills: fl-steps, fl-relative-fluctuation, fl-einstein
+- ● **EM-11.3.H** () Derive the master equation from the Chapman-Kolmogorov equation on paper.
+  - EK: dPₙ/dt = Σₘ (Wₙₘ Pₘ − Wₘₙ Pₙ).
+  - Needs: EM-11.3.A
+  - P1 · drills: me-derive
+- ● **EM-11.3.I** () Derive the equation for the mean of a birth-death process from its master equation, on paper.
+  - EK: d⟨n⟩/dt = k − γ⟨n⟩.
+  - Needs: EM-11.3.B
+  - P1 · drills: me-derive-mean
+- ● **EM-11.3.J** () Derive the Poisson steady state of a birth-death process by detailed balance, on paper.
+  - EK: Pₙ = e^(−μ) μⁿ/n!, μ = k/γ.
+  - Needs: EM-11.3.B
+  - P1 · drills: me-derive-poisson
+- ● **EM-11.3.K** () Derive the Fokker-Planck equation from the master equation by the Kramers-Moyal expansion, on paper.
+  - EK: ∂P/∂t = −∂(a₁P)/∂x + ½ ∂²(a₂P)/∂x².
+  - Needs: EM-11.3.C
+  - P1 · drills: fp-derive-kramers-moyal
+- ● **EM-11.3.L** () Derive the stationary solution of the Fokker-Planck equation and the Einstein relation from zero flux, on paper.
+  - EK: P ∝ exp(∫A/D dx); with A = −U′/γ, D = k_BT/γ.
+  - Needs: EM-11.3.D
+  - P1 · drills: fp-derive-stationary
+- ● **EM-11.3.M** () Derive the moment equations of the Ornstein-Uhlenbeck process from its Fokker-Planck equation, on paper.
+  - EK: d⟨x⟩/dt = −κ⟨x⟩; d⟨x²⟩/dt = −2κ⟨x²⟩ + 2D; stationary variance D/κ.
+  - Needs: EM-11.3.D
+  - P1 · drills: fp-derive-moments
+- ● **EM-11.3.N** () Derive the diffusion equation from a continuous jump density (Einstein's argument), on paper.
+  - EK: D = ⟨Δ²⟩/2τ.
+  - Needs: EM-11.3.E
+  - P1 · drills: crw-derive-einstein
+- ● **EM-11.3.O** () Derive the mean and variance of a Langevin walker with drift, on paper.
+  - EK: ⟨x⟩ = vt, Var x = 2Dt.
+  - Needs: EM-11.3.E
+  - P1 · drills: crw-derive-langevin-msd
+- ● **EM-11.3.P** () Derive the advection-diffusion equation and its moving Gaussian solution, on paper.
+  - EK: ∂c/∂t + v ∂c/∂x = D ∂²c/∂x²; peak at vt, variance 2Dt; Pe = vL/D.
+  - Needs: EM-11.3.F
+  - P1 · drills: adv-derive
+- ● **EM-11.3.Q** () Derive the Einstein relation from zero flux against a constant force, on paper.
+  - EK: D = k_BT/γ.
+  - Needs: EM-11.3.G
+  - P1 · drills: fl-derive-einstein
 
 ## Unit 12 · Vector calculus for transport (extension)
 
