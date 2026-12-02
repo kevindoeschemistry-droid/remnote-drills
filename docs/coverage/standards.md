@@ -29,7 +29,7 @@ Every objective has a house code (`HT-2.2.A`) that is ours. An objective is **an
 | Electric Circuits and Signals | NCEES FE Electrical and Computer CBT Exam Specifications (effective July 2020) | exam-spec | read in part | — | — | 24 | 24 | 0 |
 | Electric Double Layers | Petsev, van Swol and Frink, Molecular Theory of Electric Double Layers (IOP Publishing, 2021) | textbook | read in part | — | — | 56 | 56 | 0 |
 | Electronic Structure | Psi4NumPy interactive tutorials (Smith et al., JCTC 14 (2018) 3504) | course | read in part | molssi-qm-tools, szabo-ostlund | — | 30 | 30 | 0 |
-| Applied Engineering Mathematics | Kreyszig, Advanced Engineering Mathematics, 10th ed. | textbook | read in full | fe-chemical, webwork-opl, cambridge-ib-complex | cupm-2015-complex | 195 | 155 | 40 |
+| Applied Engineering Mathematics | Kreyszig, Advanced Engineering Mathematics, 10th ed. | textbook | read in full | fe-chemical, webwork-opl, cambridge-ib-complex | cupm-2015-complex | 218 | 155 | 63 |
 | Engineering Mechanics | NCEES FE Mechanical CBT Exam Specifications (effective July 2020) | exam-spec | read in part | — | — | 20 | 20 | 0 |
 | Fluid Mechanics | NCEES FE Chemical CBT Exam Specifications (effective July 2020) | exam-spec | read in full | pe-chemical, webwork-opl | — | 64 | 64 | 0 |
 | Geometry | Cambridge Mathematical Tripos, Part IB Geometry schedule | course | read in part | — | — | 16 | 16 | 0 |

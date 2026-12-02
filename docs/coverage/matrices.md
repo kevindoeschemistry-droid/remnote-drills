@@ -300,3 +300,37 @@ Dirichlet ends and ordinary points are the homework default; periodic ends, jump
 | Green's function · y″ = f with fixed ends (build it, then solve) | `gf-string-value`, `gf-string-solve` |  |
 | Green's function · y″ + k²y = f, and when it fails to exist | `gf-helmholtz-value`, `gf-existence` |  |
 
+## Random walks to Fokker-Planck: every topic against derive, justify, compute
+
+A derivation known only as a result is lost the moment the exam changes the starting point.
+
+23 of 25 cells have drills; 2 are open.
+
+| Cell | Drills | Open |
+|---|---|---|
+| 1-D random walk · derive the moments and the binomial distribution | `rw-derive-moments`, `rw-derive-binomial` |  |
+| 1-D random walk · justify the steps | `rw-moment-steps` |  |
+| 1-D random walk · compute | `rw-endpoint`, `rw-biased-msd`, `rw-recursion-step` |  |
+| Walk to diffusion equation · derive (Taylor expansion of the recursion, Gaussian solution) | `rw-derive-diffusion-limit`, `rw-derive-gaussian` |  |
+| Walk to diffusion equation · justify the steps | `rw-continuum-steps` |  |
+| Walk to diffusion equation · compute v and D | `rw-limit-velocity`, `rw-limit-diffusivity`, `rw-diffusivity`, `rw-diffuse-time`, `rw-tail` |  |
+| Continuous random walk · derive (Einstein's jump density, Langevin) | `crw-derive-einstein`, `crw-derive-langevin-msd` |  |
+| Continuous random walk · justify the steps | `crw-steps` |  |
+| Continuous random walk · compute | `crw-diffusivity`, `crw-random-times` |  |
+| Master equation · derive from Chapman-Kolmogorov | `me-derive` |  |
+| Master equation · justify the steps (gain and loss, conservation, detailed balance) | `me-gain-loss` |  |
+| Master equation · compute (two states) | `me-two-state-steady`, `me-two-state-rate`, `me-two-state-time` |  |
+| One-step master equation · derive the mean equation and the Poisson steady state | `me-derive-mean`, `me-derive-poisson` |  |
+| One-step master equation · justify and compute | `me-one-step-steps`, `me-birth-death-mean`, `me-poisson-prob` |  |
+| Continuous limit of the master equation · derive (Kramers-Moyal) | `fp-derive-kramers-moyal` |  |
+| Continuous limit of the master equation · justify and compute the jump moments | `fp-km-steps`, `fp-drift-coefficient`, `fp-diffusion-coefficient` |  |
+| Fokker-Planck · derive the stationary solution and the moment equations | `fp-derive-stationary`, `fp-derive-moments` |  |
+| Fokker-Planck · justify (flux form, boundary conditions) | `fp-flux-steps` |  |
+| Fokker-Planck · compute | `fp-stationary-variance`, `fp-ou-mean`, `fp-scale-height` |  |
+| Drift, advection, transport · derive the advection-diffusion equation and its moving Gaussian | `adv-derive` |  |
+| Drift, advection, transport · justify and compute (Péclet, crossover, tail) | `adv-steps`, `adv-peclet`, `adv-crossover-length`, `adv-fraction-past` |  |
+| Diffusion and fluctuation · derive the Einstein relation | `fl-derive-einstein` |  |
+| Diffusion and fluctuation · justify and compute | `fl-steps`, `fl-relative-fluctuation`, `fl-einstein` |  |
+| Fokker-Planck · time-dependent solution with a nonlinear drift, first-passage times, several dimensions |  | not built: no item solves an escape or first-passage problem, and everything is one-dimensional |
+| Master equation · system-size (van Kampen) expansion and generating-function solutions |  | not built: only the Kramers-Moyal route to the continuous limit is drilled |
+

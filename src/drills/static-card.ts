@@ -17,7 +17,7 @@ export const SEED_SLOT = "seed";
 const REPS_KEY = "drills.staticReps"; // remId -> review count when its problem was written
 // Bump when the written form of a card changes, so every card is rewritten once (2: options on the front;
 // 3: the back is the bare answer and the explanation is an Extra Card Detail child).
-const FORMAT = "3";
+const FORMAT = "4";
 const FORMAT_KEY = "drills.staticFormat";
 
 export const newSeed = () => (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
@@ -59,7 +59,7 @@ export function plainAnswer(a: Problem["answer"], answerTex: string): string | u
 
 function answerRich(a: Problem["answer"], answerTex: string): any[] {
   // a drawing to compare with: the picture is the answer
-  if (a.kind === "self") return a.figure ? [{ i: "i", url: `data:image/svg+xml;base64,${toBase64(a.figure)}`, percent: 50 }] : ["Compare with the description: "];
+  if (a.kind === "self") return a.figure ? [{ i: "i", url: `data:image/svg+xml;base64,${toBase64(a.figure)}`, percent: 50 }] : ["Compare with the worked steps"];
   const said = plainAnswer(a, answerTex);
   return said !== undefined ? [said] : [tex(answerTex)];
 }

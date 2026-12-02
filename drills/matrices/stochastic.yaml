@@ -1,0 +1,32 @@
+# The grid for Kevin's Dec 2026 topic list (random walk → master equation → Fokker-Planck, "derivations for
+# all"). Every topic on the list against the three things an exam can ask of it: reproduce the derivation,
+# justify a step of it, and compute with the result. A house list: no instructor's sheet or standard was read.
+id: stochastic
+title: "Random walks to Fokker-Planck: every topic against derive, justify, compute"
+why: "A derivation known only as a result is lost the moment the exam changes the starting point."
+cells:
+  - { cell: "1-D random walk · derive the moments and the binomial distribution", drills: [rw-derive-moments, rw-derive-binomial] }
+  - { cell: "1-D random walk · justify the steps", drills: [rw-moment-steps] }
+  - { cell: "1-D random walk · compute", drills: [rw-endpoint, rw-biased-msd, rw-recursion-step] }
+  - { cell: "Walk to diffusion equation · derive (Taylor expansion of the recursion, Gaussian solution)", drills: [rw-derive-diffusion-limit, rw-derive-gaussian] }
+  - { cell: "Walk to diffusion equation · justify the steps", drills: [rw-continuum-steps] }
+  - { cell: "Walk to diffusion equation · compute v and D", drills: [rw-limit-velocity, rw-limit-diffusivity, rw-diffusivity, rw-diffuse-time, rw-tail] }
+  - { cell: "Continuous random walk · derive (Einstein's jump density, Langevin)", drills: [crw-derive-einstein, crw-derive-langevin-msd] }
+  - { cell: "Continuous random walk · justify the steps", drills: [crw-steps] }
+  - { cell: "Continuous random walk · compute", drills: [crw-diffusivity, crw-random-times] }
+  - { cell: "Master equation · derive from Chapman-Kolmogorov", drills: [me-derive] }
+  - { cell: "Master equation · justify the steps (gain and loss, conservation, detailed balance)", drills: [me-gain-loss] }
+  - { cell: "Master equation · compute (two states)", drills: [me-two-state-steady, me-two-state-rate, me-two-state-time] }
+  - { cell: "One-step master equation · derive the mean equation and the Poisson steady state", drills: [me-derive-mean, me-derive-poisson] }
+  - { cell: "One-step master equation · justify and compute", drills: [me-one-step-steps, me-birth-death-mean, me-poisson-prob] }
+  - { cell: "Continuous limit of the master equation · derive (Kramers-Moyal)", drills: [fp-derive-kramers-moyal] }
+  - { cell: "Continuous limit of the master equation · justify and compute the jump moments", drills: [fp-km-steps, fp-drift-coefficient, fp-diffusion-coefficient] }
+  - { cell: "Fokker-Planck · derive the stationary solution and the moment equations", drills: [fp-derive-stationary, fp-derive-moments] }
+  - { cell: "Fokker-Planck · justify (flux form, boundary conditions)", drills: [fp-flux-steps] }
+  - { cell: "Fokker-Planck · compute", drills: [fp-stationary-variance, fp-ou-mean, fp-scale-height] }
+  - { cell: "Drift, advection, transport · derive the advection-diffusion equation and its moving Gaussian", drills: [adv-derive] }
+  - { cell: "Drift, advection, transport · justify and compute (Péclet, crossover, tail)", drills: [adv-steps, adv-peclet, adv-crossover-length, adv-fraction-past] }
+  - { cell: "Diffusion and fluctuation · derive the Einstein relation", drills: [fl-derive-einstein] }
+  - { cell: "Diffusion and fluctuation · justify and compute", drills: [fl-steps, fl-relative-fluctuation, fl-einstein] }
+  - { cell: "Fokker-Planck · time-dependent solution with a nonlinear drift, first-passage times, several dimensions", gap: "not built: no item solves an escape or first-passage problem, and everything is one-dimensional" }
+  - { cell: "Master equation · system-size (van Kampen) expansion and generating-function solutions", gap: "not built: only the Kramers-Moyal route to the continuous limit is drilled" }
